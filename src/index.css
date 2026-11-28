@@ -1,32 +1,39 @@
 @import "tailwindcss";
-
-@theme {
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-sans: "DM Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-
-  --color-forest-900: #1b5e20;
-  --color-forest-800: #226b27;
-  --color-fresh-600: #43a047;
-  --color-canvas: #f5f8f5;
-  --color-ink: #263238;
-  --color-muted: #546e7a;
-  --color-warning: #ff9800;
-}
+@import "leaflet/dist/leaflet.css";
 
 @layer base {
-  html {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
     font-family: var(--font-sans);
-    background-color: #f5f8f5;
+    background-color: #F5F8F5;
     color: #263238;
-    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Leaflet map container adjustments for clean hairline frame */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
 }

@@ -1,18 +1,19 @@
 export type UserRole = 'donor' | 'ngo' | 'admin';
+
 export type AccountStatus = 'active' | 'suspended';
+
 export type NgoVerificationStatus = 'pending' | 'verified' | 'rejected';
 
 export type FoodCategory =
   | 'Cooked Meals'
-  | 'Bakery & Bread'
+  | 'Bakery & Breads'
   | 'Fresh Produce'
-  | 'Dairy & Packed'
-  | 'Catering Surplus'
-  | 'Groceries';
+  | 'Dairy & Chilled'
+  | 'Dry Rations';
 
-export type FoodType = 'Vegetarian' | 'Non-Vegetarian' | 'Vegan' | 'Dairy' | 'Bakery';
+export type FoodType = 'Vegetarian' | 'Non-Vegetarian' | 'Mixed' | 'Bakery' | 'Dairy';
+
 export type QuantityUnit = 'kg' | 'portions' | 'boxes' | 'packets';
-export type FoodCondition = 'Freshly Prepared' | 'Same-Day Surplus' | 'Chilled' | 'Dry/Packaged';
 
 export type DonationStatus =
   | 'Available'
@@ -26,7 +27,7 @@ export type DonationStatus =
   | 'Cancelled';
 
 export type RequestStatus =
-  | 'Pending'
+  | 'Requested'
   | 'Accepted'
   | 'Ready for Pickup'
   | 'Collected'
@@ -34,28 +35,34 @@ export type RequestStatus =
   | 'Rejected'
   | 'Cancelled';
 
-export type NotificationType = 'request' | 'status' | 'expiry' | 'verification' | 'announcement';
+export type ReportCategory =
+  | 'Food Safety / Spoilage'
+  | 'Expired Listing'
+  | 'No-Show / Collection Issue'
+  | 'Fraud / Misrepresentation'
+  | 'General Feedback';
 
-export interface UserPublicProfile {
+export type ReportStatus = 'Open' | 'Under Review' | 'Resolved' | 'Dismissed';
+
+export type AiAdvisoryStatus =
+  | 'Category Identified - Advisory Only'
+  | 'Possible Spoilage Indicator'
+  | 'Image Quality Insufficient'
+  | 'Manual Inspection Required';
+
+export interface UserProfile {
   uid: string;
   fullName: string;
-  role: UserRole;
-  organizationType?: string;
-  city?: string;
-  profileImage?: string;
-  accountStatus: AccountStatus;
-  ratingAverage?: number;
-  ratingCount?: number;
-  createdAt: any;
-  updatedAt: any;
-}
-
-export interface UserPrivateInfo {
-  uid: string;
   email: string;
   phone?: string;
+  role: UserRole;
+  organizationType?: string;
   address?: string;
-  updatedAt: any;
+  area?: string;
+  city?: string;
+  accountStatus: AccountStatus;
+  createdAt?: unknown;
+  updatedAt?: unknown;
 }
 
 export interface NgoProfile {
@@ -63,174 +70,160 @@ export interface NgoProfile {
   userId: string;
   organizationName: string;
   registrationNumber: string;
-  documentName?: string;
-  documentDataUrl?: string;
-  contactPerson?: string;
-  contactPhone?: string;
-  contactEmail?: string;
+  contactPhone: string;
+  contactEmail: string;
+  documentSummary?: string;
+  documentFileName?: string;
   address: string;
+  area: string;
   latitude: number;
   longitude: number;
   serviceRadiusKm: number;
   verificationStatus: NgoVerificationStatus;
-  adminNote?: string;
-  verifiedAt?: any;
-  createdAt: any;
-  updatedAt: any;
+  adminNotes?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
 }
 
-export interface FoodDonation {
+export interface Donation {
   donationId: string;
   donorId: string;
   donorName: string;
+  donorOrgType: string;
   foodName: string;
   description: string;
   category: FoodCategory;
   foodType: FoodType;
-  images: string[];
+  imageUrl?: string;
   totalQuantity: number;
   availableQuantity: number;
-  estimatedKg?: number;
   unit: QuantityUnit;
   allowPartial: boolean;
-  preparationDate: string;
-  expiryDate: string;
+  preparationTime: string;
+  expiryTime: string;
   pickupDeadline: string;
-  foodCondition: FoodCondition;
   storageRequirements?: string;
   allergens?: string;
+  address: string;
+  area: string;
+  city: string;
   latitude: number;
   longitude: number;
-  address: string;
-  cityArea?: string;
   status: DonationStatus;
-  aiAdvisoryLabel?: string;
-  createdAt: any;
-  updatedAt: any;
+  aiVerificationSummary?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  isSample?: boolean;
 }
 
-export interface DonationRequest {
+export interface FoodRequest {
   requestId: string;
   donationId: string;
+  foodName: string;
   donorId: string;
   donorName: string;
-  foodName: string;
-  unit: QuantityUnit;
   receiverId: string;
-  ngoName: string;
+  receiverOrgName: string;
   requestedQuantity: number;
   approvedQuantity: number;
+  unit: string;
   collectionNotes?: string;
   requestStatus: RequestStatus;
-  pickupCodeHash: string;
-  pickupCodeDisplay?: string;
-  requestedAt: any;
-  updatedAt: any;
+  pickupCode?: string;
+  requestedAt?: unknown;
+  updatedAt?: unknown;
 }
 
-export interface NotificationItem {
+export interface AppNotification {
   notificationId: string;
   userId: string;
   title: string;
   message: string;
-  type: NotificationType;
-  targetView?: string;
+  type: 'request' | 'status' | 'expiry' | 'verification' | 'announcement';
   isRead: boolean;
-  createdAt: any;
+  targetView?: string;
+  createdAt?: unknown;
 }
 
 export interface DonorReview {
   reviewId: string;
   donationId: string;
-  requestId: string;
   donorId: string;
   receiverId: string;
-  ngoName: string;
+  reviewerName: string;
   rating: number;
   comment: string;
-  createdAt: any;
+  createdAt?: unknown;
 }
 
-export interface AiVerificationLog {
-  verificationId: string;
-  donationId?: string;
-  userId: string;
-  foodNameHint?: string;
-  predictedCategory: string;
-  spoilageIndicators: string[];
-  visualObservations?: string;
-  confidence: number;
-  reviewStatus:
-    | 'Clear Visual Check (Advisory Only)'
-    | 'Manual Inspection Recommended'
-    | 'Image Quality Insufficient'
-    | 'Admin Reviewed';
-  createdAt: any;
-}
-
-export interface UserReport {
+export interface IncidentReport {
   reportId: string;
   reportedBy: string;
-  reportedUserId?: string;
-  donationId?: string;
-  reason: string;
-  status: 'Open' | 'Investigating' | 'Resolved' | 'Dismissed';
-  createdAt: any;
-  updatedAt: any;
+  reporterName: string;
+  reporterEmail?: string;
+  category: ReportCategory;
+  targetType: 'donation' | 'user' | 'platform';
+  targetId?: string;
+  targetLabel?: string;
+  description: string;
+  locationArea?: string;
+  status: ReportStatus;
+  adminResolution?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
 }
 
-export interface PlatformAnnouncement {
+export interface AiVerificationRecord {
+  verificationId: string;
+  userId: string;
+  donationTitle?: string;
+  predictedCategory: string;
+  spoilageIndicators: string;
+  advisoryStatus: AiAdvisoryStatus;
+  confidence: number;
+  disclaimer: string;
+  reviewStatus: 'Pending Review' | 'Reviewed by Admin';
+  createdAt?: unknown;
+}
+
+export interface Announcement {
   announcementId: string;
   title: string;
   message: string;
-  severity: 'info' | 'warning';
+  priority: 'Normal' | 'Urgent';
   createdBy: string;
-  createdAt: any;
+  createdAt?: unknown;
 }
 
-export const FOOD_CATEGORIES: FoodCategory[] = [
-  'Cooked Meals',
-  'Bakery & Bread',
-  'Fresh Produce',
-  'Dairy & Packed',
-  'Catering Surplus',
-  'Groceries',
-];
+export type AppView =
+  | 'explore'
+  | 'map'
+  | 'donor'
+  | 'ngo'
+  | 'ai'
+  | 'reports'
+  | 'analytics'
+  | 'admin'
+  | 'notifications'
+  | 'profile'
+  | 'about';
 
-export const FOOD_TYPES: FoodType[] = [
-  'Vegetarian',
-  'Non-Vegetarian',
-  'Vegan',
-  'Dairy',
-  'Bakery',
-];
-
-export const QUANTITY_UNITS: QuantityUnit[] = ['kg', 'portions', 'boxes', 'packets'];
-
-export const FOOD_CONDITIONS: FoodCondition[] = [
-  'Freshly Prepared',
-  'Same-Day Surplus',
-  'Chilled',
-  'Dry/Packaged',
-];
-
-export const DONOR_ORG_TYPES = [
-  'Restaurant',
-  'Wedding Hall / Banquet',
-  'Bakery / Patisserie',
-  'Supermarket / Grocer',
-  'Hotel / Catering',
-  'Individual Household',
-];
-
-export const BOOTSTRAP_ADMIN_EMAIL = 'ahmadmalikqqq380@gmail.com';
-export const DEFAULT_CENTER = { lat: 24.8546, lng: 67.0011 }; // SMIU / Karachi center
-
-export const GENERATED_FOOD_IMAGES: Record<FoodCategory, string> = {
-  'Cooked Meals': '/src/assets/images/food_biryani_catering_1795889112396.jpg',
-  'Catering Surplus': '/src/assets/images/food_biryani_catering_1795889112396.jpg',
-  'Bakery & Bread': '/src/assets/images/food_artisan_bakery_1795889112782.jpg',
-  'Fresh Produce': '/src/assets/images/food_fresh_produce_1795889112527.jpg',
-  'Dairy & Packed': '/src/assets/images/food_dairy_packed_1795889113511.jpg',
-  Groceries: '/src/assets/images/food_fresh_produce_1795889112527.jpg',
-};
+export const FIELD_LIMITS = {
+  fullName: 120,
+  email: 180,
+  phone: 40,
+  organizationType: 80,
+  organizationName: 150,
+  registrationNumber: 80,
+  address: 250,
+  area: 100,
+  city: 80,
+  foodName: 140,
+  description: 1000,
+  storageRequirements: 200,
+  allergens: 200,
+  collectionNotes: 400,
+  comment: 600,
+  adminNotes: 500,
+  imageUrl: 350000,
+} as const;

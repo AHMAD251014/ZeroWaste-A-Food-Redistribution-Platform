@@ -1,6 +1,6 @@
 {
-  "name": "ZeroWaste",
-  "description": "ZeroWaste — A Food Waste Management and Redistribution Platform connecting surplus food donors with verified NGOs.",
+  "name": "ZeroWaste — Food Redistribution Platform",
+  "description": "Surplus food rescue and redistribution platform connecting Karachi donors, verified NGOs, and administrators with real-time map discovery, AI food image advisory, and impact reporting.",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
