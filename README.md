@@ -22,4 +22,3 @@
 2. Install dependencies: `npm install`
 3. Run development server on port 3000: `npm run dev`
 4. Type-check and build for production: `npm run lint && npm run build`
-5. Lint Firestore security rules: `npx eslint firestore.rules`
