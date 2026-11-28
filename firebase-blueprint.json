@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public non-PII user profile and role assignment for ZeroWaste donors, NGOs, and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["donor", "ngo", "admin"] },
+        "organizationType": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 80 },
+        "profileImage": { "type": "string", "maxLength": 120000 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "ratingAverage": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document containing email, phone, and street address for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "NgoProfile": {
+      "title": "NgoProfile",
+      "description": "NGO registration, verification status, service radius, and collection details.",
+      "type": "object",
+      "properties": {
+        "ngoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "registrationNumber": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "documentName": { "type": "string", "maxLength": 160 },
+        "documentDataUrl": { "type": "string", "maxLength": 180000 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 32 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 240 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "serviceRadiusKm": { "type": "number" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ngoId", "userId", "organizationName", "registrationNumber", "address", "latitude", "longitude", "serviceRadiusKm", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "FoodDonation": {
+      "title": "FoodDonation",
+      "description": "Surplus food listing created by a donor with pickup coordinates and expiry deadline.",
+      "type": "object",
+      "properties": {
+        "donationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "foodName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "category": { "type": "string", "enum": ["Cooked Meals", "Bakery & Bread", "Fresh Produce", "Dairy & Packed", "Catering Surplus", "Groceries"] },
+        "foodType": { "type": "string", "enum": ["Vegetarian", "Non-Vegetarian", "Vegan", "Dairy", "Bakery"] },
+        "images": { "type": "array", "description": "Up to 4 image URLs or compressed thumbnails." },
+        "totalQuantity": { "type": "number" },
+        "availableQuantity": { "type": "number" },
+        "estimatedKg": { "type": "number" },
+        "unit": { "type": "string", "enum": ["kg", "portions", "boxes", "packets"] },
+        "allowPartial": { "type": "boolean" },
+        "preparationDate": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "pickupDeadline": { "type": "string", "maxLength": 40 },
+        "foodCondition": { "type": "string", "enum": ["Freshly Prepared", "Same-Day Surplus", "Chilled", "Dry/Packaged"] },
+        "storageRequirements": { "type": "string", "maxLength": 160 },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string", "maxLength": 240 },
+        "cityArea": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Available", "Requested", "Accepted", "Ready for Pickup", "Collected", "Completed", "Rejected", "Expired", "Cancelled"] },
+        "aiAdvisoryLabel": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationId", "donorId", "donorName", "foodName", "description", "category", "foodType", "images", "totalQuantity", "availableQuantity", "unit", "allowPartial", "preparationDate", "expiryDate", "pickupDeadline", "foodCondition", "latitude", "longitude", "address", "status", "createdAt", "updatedAt"]
+    },
+    "DonationRequest": {
+      "title": "DonationRequest",
+      "description": "Food collection request placed by a verified NGO against an active donation.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "maxLength": 120 },
+        "foodName": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "enum": ["kg", "portions", "boxes", "packets"] },
+        "receiverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoName": { "type": "string", "maxLength": 120 },
+        "requestedQuantity": { "type": "number" },
+        "approvedQuantity": { "type": "number" },
+        "collectionNotes": { "type": "string", "maxLength": 300 },
+        "requestStatus": { "type": "string", "enum": ["Pending", "Accepted", "Ready for Pickup", "Collected", "Completed", "Rejected", "Cancelled"] },
+        "pickupCodeHash": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "pickupCodeDisplay": { "type": "string", "maxLength": 12 },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "donationId", "donorId", "donorName", "foodName", "unit", "receiverId", "ngoName", "requestedQuantity", "approvedQuantity", "requestStatus", "pickupCodeHash", "requestedAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification generated for donation status transitions, expiry alerts, or admin notices.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "type": { "type": "string", "enum": ["request", "status", "expiry", "verification", "announcement"] },
+        "targetView": { "type": "string", "maxLength": 60 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "DonorReview": {
+      "title": "DonorReview",
+      "description": "Verified NGO rating and feedback for a completed donation pickup.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "donationId", "requestId", "donorId", "receiverId", "ngoName", "rating", "comment", "createdAt"]
+    },
+    "AiVerificationLog": {
+      "title": "AiVerificationLog",
+      "description": "Advisory-only AI visual inspection record for uploaded food photography.",
+      "type": "object",
+      "properties": {
+        "verificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donationId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foodNameHint": { "type": "string", "maxLength": 120 },
+        "predictedCategory": { "type": "string", "maxLength": 80 },
+        "spoilageIndicators": { "type": "array", "description": "Visible advisory indicators detected." },
+        "visualObservations": { "type": "string", "maxLength": 400 },
+        "confidence": { "type": "number" },
+        "reviewStatus": { "type": "string", "enum": ["Clear Visual Check (Advisory Only)", "Manual Inspection Recommended", "Image Quality Insufficient", "Admin Reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["verificationId", "userId", "predictedCategory", "spoilageIndicators", "confidence", "reviewStatus", "createdAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "User complaint or safety report submitted for administrator moderation.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUserId": { "type": "string", "maxLength": 128 },
+        "donationId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Investigating", "Resolved", "Dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reportedBy", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformAnnouncement": {
+      "title": "PlatformAnnouncement",
+      "description": "Admin-broadcast platform announcement visible to authenticated ZeroWaste users.",
+      "type": "object",
+      "properties": {
+        "announcementId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "severity": { "type": "string", "enum": ["info", "warning"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["announcementId", "title", "message", "severity", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public non-PII user profiles and role metadata."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document for user email, phone, and address."
+    },
+    "/ngos/{ngoId}": {
+      "schema": { "$ref": "#/entities/NgoProfile" },
+      "description": "NGO verification records and service coverage."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/FoodDonation" },
+      "description": "Active and historical surplus food donation listings."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DonationRequest" },
+      "description": "NGO collection requests with pickup verification hashes."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User-scoped notifications for requests, expiry alerts, and verifications."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/DonorReview" },
+      "description": "Verified NGO ratings and reviews on completed food donations."
+    },
+    "/ai_verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/AiVerificationLog" },
+      "description": "Advisory AI food image analysis records."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/UserReport" },
+      "description": "User complaints and moderation reports."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/PlatformAnnouncement" },
+      "description": "Administrative platform announcements."
+    }
+  }
+}

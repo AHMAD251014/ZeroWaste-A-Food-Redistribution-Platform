@@ -1,0 +1,6 @@
+{
+  "name": "ZeroWaste",
+  "description": "ZeroWaste — A Food Waste Management and Redistribution Platform connecting surplus food donors with verified NGOs.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
