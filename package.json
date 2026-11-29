@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production tsx server.ts",
     "install:legacy": "npm install --legacy-peer-deps",
-    "build": "(npm install --legacy-peer-deps --prefer-offline --no-audit --no-fund >/dev/null 2>&1 || true) && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"

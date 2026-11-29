@@ -88,26 +88,47 @@ export async function testFirestoreConnection(): Promise<boolean> {
   }
 }
 
+export class AuthFlowError extends Error {
+  code: string;
+  hostname?: string;
+  projectId: string;
+
+  constructor(message: string, code: string, hostname?: string) {
+    super(message);
+    this.code = code;
+    this.hostname = hostname;
+    this.projectId = firebaseConfig.projectId;
+  }
+}
+
 export async function signInWithGooglePopup(): Promise<User> {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (err: unknown) {
-    const code = (err as { code?: string })?.code || '';
+    const code = (err as { code?: string })?.code || 'auth/unknown';
     if (code === 'auth/popup-blocked') {
-      throw new Error(
-        'Sign-in popup was blocked by your browser. Please allow popups for this site and click Sign in again.'
+      throw new AuthFlowError(
+        'Sign-in popup was blocked by your browser. Please allow popups for this site and click Continue with Google again.',
+        code
       );
     }
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      throw new Error('Sign-in popup was closed before completing Google authentication.');
-    }
-    if (code === 'auth/unauthorized-domain') {
-      throw new Error(
-        `This domain (${window.location.hostname}) is not authorized in Firebase Authentication. Add it under Authentication > Settings > Authorized domains in Firebase Console.`
+      throw new AuthFlowError(
+        'Sign-in popup was closed before completing Google authentication.',
+        code
       );
     }
-    throw err instanceof Error ? err : new Error('Google Sign-In failed. Please try again.');
+    if (code === 'auth/unauthorized-domain') {
+      throw new AuthFlowError(
+        `Domain "${window.location.hostname}" is not yet in Firebase Authentication Authorized Domains.`,
+        code,
+        window.location.hostname
+      );
+    }
+    throw err instanceof Error
+      ? new AuthFlowError(err.message, code)
+      : new AuthFlowError('Google Sign-In failed. Please try again.', code);
   }
 }
 

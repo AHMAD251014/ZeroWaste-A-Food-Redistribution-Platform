@@ -1,7 +1,16 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, LogIn, ShieldCheck, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  LogIn,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import type { UserRole } from '../types/zerowaste';
-import { signInWithGooglePopup } from '../services/firebase';
+import { AuthFlowError, signInWithGooglePopup } from '../services/firebase';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -13,21 +22,43 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [selectedRole, setSelectedRole] = useState<UserRole>('donor');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<{
+    hostname: string;
+    projectId: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setUnauthorizedDomain(null);
     setLoading(true);
     try {
-      // Trigger popup synchronously inside click flow to avoid popup blockers
       await signInWithGooglePopup();
       onSuccess(selectedRole);
       onClose();
     } catch (err) {
+      if (err instanceof AuthFlowError && err.code === 'auth/unauthorized-domain' && err.hostname) {
+        setUnauthorizedDomain({
+          hostname: err.hostname,
+          projectId: err.projectId,
+        });
+      }
       setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopyDomain = async () => {
+    if (!unauthorizedDomain) return;
+    try {
+      await navigator.clipboard.writeText(unauthorizedDomain.hostname);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard restriction
     }
   };
 
@@ -68,7 +99,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 {selectedRole === 'donor' && <CheckCircle2 className="w-4 h-4 text-[#1B5E20]" />}
               </div>
               <p className="text-xs text-[#546E7A] mt-1">
-                Restaurants, bakeries, wedding halls & households
+                Restaurants, bakeries, wedding halls &amp; households
               </p>
             </button>
 
@@ -86,16 +117,48 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 {selectedRole === 'ngo' && <CheckCircle2 className="w-4 h-4 text-[#1B5E20]" />}
               </div>
               <p className="text-xs text-[#546E7A] mt-1">
-                Verified trusts & food relief teams
+                Verified trusts &amp; food relief teams
               </p>
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
-            <span>{error}</span>
+          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 space-y-2.5">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <span>{error}</span>
+            </div>
+
+            {unauthorizedDomain && (
+              <div className="pt-2 border-t border-red-200 space-y-2">
+                <p className="text-red-800 leading-relaxed">
+                  To authorize this deployment URL in Firebase Authentication:
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-2 py-1 rounded bg-white border border-red-200 text-[11px] font-mono text-[#263238] truncate">
+                    {unauthorizedDomain.hostname}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyDomain}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-red-200 text-[11px] font-medium text-[#263238] hover:bg-red-100/50 shrink-0"
+                  >
+                    {copied ? <Check className="w-3 h-3 text-[#1B5E20]" /> : <Copy className="w-3 h-3" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <a
+                  href={`https://console.firebase.google.com/project/${unauthorizedDomain.projectId}/authentication/settings`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-red-900 underline hover:text-red-700"
+                >
+                  Open Firebase Authorized Domains Settings
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            )}
           </div>
         )}
 
